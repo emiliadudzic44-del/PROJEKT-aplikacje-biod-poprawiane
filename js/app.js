@@ -175,6 +175,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     initChart();
     generateCaptchas();
 
+    const calcHashBtn = document.getElementById('btn-calc-hash');
+    if (calcHashBtn) {
+        calcHashBtn.addEventListener('click', async () => {
+            const text = document.getElementById('hash-input').value;
+            const hash = await computeSHA256(text);
+            document.getElementById('hash-output').textContent = hash;
+        });
+    }
+
     document.querySelector('#search-input').addEventListener('input', () => { currentPage = 1; renderTable(); });
     document.querySelector('#filter-type').addEventListener('change', () => { currentPage = 1; renderTable(); });
     document.querySelector('#sort-select').addEventListener('change', () => { currentPage = 1; renderTable(); });
@@ -985,4 +994,13 @@ function renderUserActivity() {
         html += '</ul>';
         userRevDiv.innerHTML = html;
     }
+}
+
+async function computeSHA256(text) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
 }
