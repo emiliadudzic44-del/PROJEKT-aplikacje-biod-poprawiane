@@ -195,6 +195,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (verifyDbBtn) {
         verifyDbBtn.addEventListener('click', verifyDataIntegrity);
     }
+    let demoAesKey = null, demoIv = null, demoCipher = null;
+    const encBtn = document.getElementById('btn-aes-encrypt');
+    const decBtn = document.getElementById('btn-aes-decrypt');
+
+    if (encBtn && decBtn) {
+        encBtn.addEventListener('click', async () => {
+            const plainText = document.getElementById('aes-plaintext').value;
+            demoAesKey = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+            demoIv = crypto.getRandomValues(new Uint8Array(12));
+            demoCipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: demoIv }, demoAesKey, new TextEncoder().encode(plainText));
+
+            const exportedKey = await crypto.subtle.exportKey('jwk', demoAesKey);
+            const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+
+            document.getElementById('aes-key-out').textContent = exportedKey.k;
+            document.getElementById('aes-iv-out').textContent = toB64(demoIv);
+            document.getElementById('aes-cipher-out').textContent = toB64(demoCipher);
+            document.getElementById('aes-decrypted-out').textContent = '(oczekuje na deszyfrowanie...)';
+            document.getElementById('aes-result-box').classList.remove('hidden');
+            decBtn.disabled = false;
+        });
+
+        decBtn.addEventListener('click', async () => {
+            if (!demoAesKey || !demoIv || !demoCipher) return;
+            const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: demoIv }, demoAesKey, demoCipher);
+            document.getElementById('aes-decrypted-out').textContent = new TextDecoder().decode(decrypted);
+        });
+    }
 });
 
 function setupNavigation() {
