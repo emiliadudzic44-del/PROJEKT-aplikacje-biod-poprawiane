@@ -150,17 +150,15 @@ async function migratePasswordsToHashes() {
     }
 }
 
-function saveToStorage() {
+async function saveToStorage() {
     localStorage.setItem('podkarpacie_data', JSON.stringify(attractions));
     localStorage.setItem('podkarpacie_users', JSON.stringify(users));
     localStorage.setItem('podkarpacie_reviews', JSON.stringify(reviews));
-
+    await updateDataIntegityHash();
+    
     if (currentUser) {
         localStorage.setItem(`plan_${currentUser}`, JSON.stringify(myPlan));
     }
-
-    // Celowo nie zapisujemy currentUser w Local Storage.
-    // Po odświeżeniu strony użytkownik musi zalogować się ponownie.
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -191,6 +189,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelector('#next-page').addEventListener('click', () => {
         currentPage++; renderTable();
     });
+
+    await verifyDataIntegrity();
+    const verifyDbBtn = document.getElementById('btn-verify-db');
+    if (verifyDbBtn) {
+        verifyDbBtn.addEventListener('click', verifyDataIntegrity);
+    }
 });
 
 function setupNavigation() {
@@ -984,5 +988,47 @@ function renderUserActivity() {
         });
         html += '</ul>';
         userRevDiv.innerHTML = html;
+    }
+}
+
+async function computeSHA256(text) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+async function updateDataIntegrityHash() {
+    const hash = await computeSHA256(JSON.stringify(attractions));
+    localStorage.setItem('podkarpacie_data_sha256', hash);
+}
+
+async function verifyDataIntegrity() {
+    const currentRaw = localStorage.getItem('podkarpacie_data') || JSON.stringify(attractions);
+    const currentHash = await computeSHA256(currentRaw);
+    const storedHash = localStorage.getItem('podkarpacie_data_sha256');
+    const statusEl = document.getElementById('db-hash-status');
+
+    if (!storedHash) {
+        await updateDataIntegrityHash();
+        if (statusEl) {
+            statusEl.style.color = '#166534';
+            statusEl.textContent = `Zainicjowano sumę kontrolną SHA-256: ${currentHash}`;
+        }
+        return;
+    }
+
+    if (storedHash !== currentHash) {
+        if (statusEl) {
+            statusEl.style.color = '#991b1b';
+            statusEl.innerHTML = `<strong>WYKRYTO ZMIANĘ DANYCH!</strong> Skrót SHA-256 nie zgadza się z zapisanym.<br>Zapisany: ${storedHash}<br>Obecny: &nbsp;${currentHash}`;
+        }
+    } else {
+        if (statusEl) {
+            statusEl.style.color = '#166534';
+            statusEl.textContent = `Integralność bazy zachowana. SHA-256: ${currentHash}`;
+        }
     }
 }
