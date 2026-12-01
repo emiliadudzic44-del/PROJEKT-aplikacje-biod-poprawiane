@@ -498,7 +498,10 @@ function handleAddForm(e) {
     const type = document.querySelector('#form-type').value.trim();
     const costValue = document.querySelector('#form-cost').value.trim();
     const ratingValue = document.querySelector('#form-rating').value.trim();
+    const email = document.querySelector('#form-email').value.trim();
+    const zip = document.querySelector('#form-zip').value.trim();
     const imageUrl = document.querySelector('#form-url').value.trim();
+    const termsChecked = document.querySelector('#form-terms').checked;
     const captchaValue = document.querySelector('#form-captcha').value.trim();
 
     const cost = Number(costValue);
@@ -507,14 +510,14 @@ function handleAddForm(e) {
 
     // Walidacja danych niezależna od atrybutów HTML5
     if (
-        !name ||
+        name.length < 3 ||
         name.length > 100 ||
-        !city ||
+        city.length < 2 ||
         city.length > 80 ||
-        !type ||
         costValue === '' ||
         !Number.isFinite(cost) ||
         cost < 0 ||
+        cost > 10000 ||
         ratingValue === '' ||
         !Number.isFinite(rating) ||
         rating < 1 ||
@@ -524,18 +527,42 @@ function handleAddForm(e) {
         return;
     }
 
-    // Sprawdzenie adresu obrazka
-    if (imageUrl) {
-        try {
-            const url = new URL(imageUrl);
-            if (!['http:', 'https:'].includes(url.protocol)) {
-                showError('Podaj prawidłowy adres obrazka (HTTP lub HTTPS).');
-                return;
-            }
-        } catch {
-            showError('Podaj prawidłowy adres obrazka.');
+    if (email.length > 120 || !EMAIL_REGEX.test(email)) {
+        showError('Podaj poprawny adres e-mail zgłaszającego.');
+        return;
+    }
+
+    if (zip.length > 6 || !ZIP_REGEX.test(zip)) {
+        showError('Nieprawidłowy kod pocztowy. Wymagany format XX-XXX (np. 35-001).');
+        return;
+    }
+
+    if (!imageUrl || imageUrl.length > 500) {
+        showError('Podaj adres URL obrazka.');
+        return;
+    }
+    try {
+        const url = new URL(imageUrl);
+        if (!['http:', 'https:'].includes(url.protocol)) {
+            showError('Podaj prawidłowy adres obrazka (HTTP lub HTTPS).');
             return;
         }
+    } catch {
+        showError('Podaj prawidłowy adres obrazka.');
+        return;
+    }
+
+    if (!termsChecked) {
+        showError('Musisz potwierdzić oświadczenie o prawdziwości danych.');
+        return;
+    }
+
+    const isDuplicate = attractions.some(
+        a => a.name.toLowerCase() === name.toLowerCase() && a.city.toLowerCase() === city.toLowerCase()
+    );
+    if (isDuplicate) {
+        showError('Taka atrakcja w podanej miejscowości już istnieje w bazie.');
+        return;
     }
 
     // Weryfikacja CAPTCHA
@@ -602,17 +629,27 @@ function checkAuthSession() {
     }
 }
 
+const ZIP_REGEX = /^\d{2}-\d{3}$/;
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,190}\.[a-zA-Z]{2,10}$/;
+const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,20}$/;
 async function handleRegister() {
     const user = document.querySelector('#reg-user').value.trim();
     const pass = document.querySelector('#reg-pass').value.trim();
     const msg = document.querySelector('#reg-message');
 
-    if (!user || !pass) {
-        msg.textContent = "Wypełnij login i hasło!";
-        msg.style = "background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;";
-        msg.classList.remove('hidden');
-        return;
-    }
+    if (user.length > 20 || !USERNAME_REGEX.test(user)) {
+    msg.textContent = "Login musi mieć 3–20 znaków i zawierać wyłącznie litery, cyfry, '_' lub '-'.";
+    msg.style.cssText = "background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;";
+    msg.classList.remove('hidden');
+    return;
+}
+
+if (pass.length < 8 || pass.length > 64) {
+    msg.textContent = "Hasło musi mieć od 8 do 64 znaków!";
+    msg.style.cssText = "background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;";
+    msg.classList.remove('hidden');
+    return;
+}
 
     if (users.some(u => u.username === user)) {
         msg.textContent = "Taki użytkownik już istnieje!";
