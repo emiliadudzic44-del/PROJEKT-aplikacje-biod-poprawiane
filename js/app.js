@@ -154,7 +154,7 @@ async function saveToStorage() {
     localStorage.setItem('podkarpacie_data', JSON.stringify(attractions));
     localStorage.setItem('podkarpacie_users', JSON.stringify(users));
     localStorage.setItem('podkarpacie_reviews', JSON.stringify(reviews));
-    await updateDataIntegityHash();
+    //await updateDataIntegityHash();
     
     if (currentUser) {
         localStorage.setItem(`plan_${currentUser}`, JSON.stringify(myPlan));
