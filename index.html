@@ -312,8 +312,13 @@
                         <p style="margin-bottom: 1rem; color: var(--text-muted);">Zarządzaj nowymi obiektami oraz nadesłanymi opiniami użytkowników.</p>
                         <button id="admin-show-pending" class="btn btn-primary">Pokaż oczekujące na akceptację</button>
                         <div id="admin-pending-list" style="margin-top: 1.5rem; display: none;"></div>
+                        <div style="margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
+                            <h4 style="color: var(--primary-color); margin-bottom: 0.4rem;">Kontrola integralności bazy danych (SHA-256)</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;"> Weryfikacja sumy kontrolnej zbioru atrakcji <code>podkarpacie_data</code> w celu wykrycia nieautoryzowanych modyfikacji.</p>
+                            <button type="button" id="btn-verify-db" class="btn btn-secondary btn-sm">Sprawdź sumę kontrolną SHA-256</button>
+                            <div id="db-hash-status" style="margin-top: 0.6rem; font-size: 0.85rem; font-family: monospace; word-break: break-all;"></div>
+                        </div>
                     </div>
-                </div>
 
             </section>
         </div>
