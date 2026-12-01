@@ -31,16 +31,28 @@ function escapeHTML(value) {
     });
 }
 
-let attractions = JSON.parse(localStorage.getItem('podkarpacie_data')) || defaultAttractions;
-let users = JSON.parse(localStorage.getItem('podkarpacie_users')) || [{ username: 'admin', password: 'admin123' }];
-let reviews = JSON.parse(localStorage.getItem('podkarpacie_reviews')) || [
+function safeLoadJSON(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+    } catch (err) {
+        console.warn(`Wykryto uszkodzone dane JSON w kluczu "${key}". Przywracanie danych domyślnych.`, err);
+        return fallback;
+    }
+}
+
+let attractions = safeLoadJSON('podkarpacie_data', structuredClone(defaultAttractions));
+let users = safeLoadJSON('podkarpacie_users', [{ username: 'admin', password: 'admin123' }]);
+let reviews = safeLoadJSON('podkarpacie_reviews', [
     { id: 101, attractionId: 1, user: "JanKowalski", text: "Przepiękne miejsce, warte zobaczenia!", rating: 5, isApproved: true },
     { id: 102, attractionId: 1, user: "Anna_M", text: "Znakomity przewodnik i niesamowite wnętrza zamku.", rating: 5, isApproved: true },
     { id: 103, attractionId: 2, user: "Piotr_B", text: "Widoki na szlaku zapierają dech w piersiach", rating: 5, isApproved: true },
     { id: 104, attractionId: 3, user: "KatarzynaW", text: "Fajny spacer po koronie zapory, polecam wieczorem.", rating: 4, isApproved: true },
     { id: 105, attractionId: 6, user: "Marek_Rz", text: "Interaktywne wystawy, super dla całej rodziny.", rating: 5, isApproved: true },
     { id: 106, attractionId: 9, user: "Tomasz_S", text: "Przejazd kolejką robi niesamowite wrażenie na dzieciach.", rating: 5, isApproved: true }
-];
+]);
 // Sesja jest przechowywana tylko w pamięci aplikacji.
 // Wartość podmieniona ręcznie w Local Storage nie przywróci uprawnień.
 let currentUser = null;
@@ -154,7 +166,7 @@ async function saveToStorage() {
     localStorage.setItem('podkarpacie_data', JSON.stringify(attractions));
     localStorage.setItem('podkarpacie_users', JSON.stringify(users));
     localStorage.setItem('podkarpacie_reviews', JSON.stringify(reviews));
-    //await updateDataIntegityHash();
+    await updateDataIntegityHash();
     
     if (currentUser) {
         localStorage.setItem(`plan_${currentUser}`, JSON.stringify(myPlan));
