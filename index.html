@@ -286,38 +286,38 @@
                             <button id="btn-logout" class="btn btn-secondary">Wyloguj się</button>
                         </div>
                     </div>
-                </div>
 
-                <!-- Podsumowanie aktywności użytkownika -->
-                <div id="user-activity" style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
-                    <h4 style="color: var(--primary-color); margin-bottom: 1rem;">Twoja aktywność:</h4>
-                        
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; flex-wrap: wrap;">
-                        <!-- Zgłoszone atrakcje -->
-                        <div style="border: 1px solid var(--border-color); padding: 1rem; border-radius: 6px; background: var(--bg-color);">
-                            <h5 style="margin-bottom: 0.5rem; font-size: 0.95rem;">Zgłoszone atrakcje przez Ciebie:</h5>
-                            <div id="user-submitted-attractions" style="font-size: 0.85rem; max-height: 150px; overflow-y: auto;"></div>
-                        </div>
+                    <!-- Podsumowanie aktywności użytkownika -->
+                    <div id="user-activity" class="hidden" style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 1rem;">Twoja aktywność:</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; flex-wrap: wrap;">
+                            <!-- Zgłoszone atrakcje -->
+                            <div style="border: 1px solid var(--border-color); padding: 1rem; border-radius: 6px; background: var(--bg-color);">
+                                <h5 style="margin-bottom: 0.5rem; font-size: 0.95rem;">Zgłoszone atrakcje przez Ciebie:</h5>
+                                <div id="user-submitted-attractions" style="font-size: 0.85rem; max-height: 150px; overflow-y: auto;"></div>
+                            </div>
 
-                        <!-- Napisane opinie -->
-                        <div style="border: 1px solid var(--border-color); padding: 1rem; border-radius: 6px; background: var(--bg-color);">
-                            <h5 style="margin-bottom: 0.5rem; font-size: 0.95rem;">Opinie dodane przez Ciebie:</h5>
-                            <div id="user-submitted-reviews" style="font-size: 0.85rem; max-height: 150px; overflow-y: auto;"></div>
+                            <!-- Napisane opinie -->
+                            <div style="border: 1px solid var(--border-color); padding: 1rem; border-radius: 6px; background: var(--bg-color);">
+                                <h5 style="margin-bottom: 0.5rem; font-size: 0.95rem;">Opinie dodane przez Ciebie:</h5>
+                                <div id="user-submitted-reviews" style="font-size: 0.85rem; max-height: 150px; overflow-y: auto;"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                 <!-- Subpanel Administratora -->
-                <div id="admin-subpanel" class="hidden" style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
-                    <h3 style="color: #166534;">Panel Administratora (Moderacja zgłoszeń i opinii)</h3>
-                    <p style="margin-bottom: 1rem; color: var(--text-muted);">Zarządzaj nowymi obiektami oraz nadesłanymi opiniami użytkowników.</p>
-                    <button id="admin-show-pending" class="btn btn-primary">Pokaż oczekujące na akceptację</button>
-                    <div id="admin-pending-list" style="margin-top: 1.5rem; display: none;"></div>
-                    <div style="margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
-                        <h4 style="color: var(--primary-color); margin-bottom: 0.4rem;">Kontrola integralności bazy danych (SHA-256)</h4>
-                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;"> Weryfikacja sumy kontrolnej zbioru atrakcji <code>podkarpacie_data</code> w celu wykrycia nieautoryzowanych modyfikacji.</p>
-                        <button type="button" id="btn-verify-db" class="btn btn-secondary btn-sm">Sprawdź sumę kontrolną SHA-256</button>
-                        <div id="db-hash-status" style="margin-top: 0.6rem; font-size: 0.85rem; font-family: monospace; word-break: break-all;"></div>
+                     <!-- Subpanel Administratora -->
+                    <div id="admin-subpanel" class="hidden" style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                        <h3 style="color: #166534;">Panel Administratora (Moderacja zgłoszeń i opinii)</h3>
+                        <p style="margin-bottom: 1rem; color: var(--text-muted);">Zarządzaj nowymi obiektami oraz nadesłanymi opiniami użytkowników.</p>
+                        <button id="admin-show-pending" class="btn btn-primary">Pokaż oczekujące na akceptację</button>
+                        <div id="admin-pending-list" style="margin-top: 1.5rem; display: none;"></div>
+                        
+                        <div style="margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
+                            <h4 style="color: var(--primary-color); margin-bottom: 0.4rem;">Kontrola integralności bazy danych (SHA-256)</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;"> Weryfikacja sumy kontrolnej zbioru atrakcji <code>podkarpacie_data</code> w celu wykrycia nieautoryzowanych modyfikacji.</p>
+                            <button type="button" id="btn-verify-db" class="btn btn-secondary btn-sm">Sprawdź sumę kontrolną SHA-256</button>
+                            <div id="db-hash-status" style="margin-top: 0.6rem; font-size: 0.85rem; font-family: monospace; word-break: break-all;"></div>
+                        </div>
                         <div style="margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
                             <h4 style="color: var(--primary-color); margin-bottom: 0.4rem;">Szyfrowanie danych wrażliwych (AES-GCM 256-bit)</h4>
                             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Demonstracja dwukierunkowego szyfrowania danych kontaktowych lub raportowych przy użyciu Web Crypto API.</p>
@@ -328,12 +328,12 @@
                                 <button type="button" id="btn-aes-decrypt" class="btn btn-secondary btn-sm" disabled>Deszyfruj</button>
                             </div>
                             <div id="aes-result-box" class="hidden" style="margin-top: 1rem; font-size: 0.82rem; background: var(--card-bg); padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color);">
-                                <div><strong>Klucz sesyjny (JWK):</strong> <span id="aes-key-out" style="font-family: monospace; word-break: break-all;"></span></div>
+                                 <div><strong>Klucz sesyjny (JWK):</strong> <span id="aes-key-out" style="font-family: monospace; word-break: break-all;"></span></div>
                                 <div style="margin-top: 0.35rem;"><strong>Wektor IV (Base64):</strong> <span id="aes-iv-out" style="font-family: monospace;"></span></div>
                                 <div style="margin-top: 0.35rem;"><strong>Szyfrogram (Base64):</strong> <span id="aes-cipher-out" style="font-family: monospace; word-break: break-all;"></span></div>
                                 <div style="margin-top: 0.35rem;"><strong>Odszyfrowany tekst jawny:</strong> <span id="aes-decrypted-out" style="font-weight: bold; color: var(--primary-color);"></span></div>
                             </div>
-                        </div>
+                         </div>
                     </div>
                 </div>
             </section>
